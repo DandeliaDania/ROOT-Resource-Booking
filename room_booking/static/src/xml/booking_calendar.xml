@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="room_booking.CalendarButtons">
+        <t t-call="web.CalendarController.controlButtons"/>
+        <span class="badge text-bg-light">Thailand Time (UTC+7)</span>
+        <select t-if="model.scale !== 'year'" class="form-select w-auto"
+                aria-label="Show resource availability"
+                t-on-change="(ev) => model.load({ availabilityResource: Number(ev.target.value) })">
+            <option value="0">Select resource for availability</option>
+            <option t-foreach="model.data.resources || []" t-as="resource" t-key="resource.id"
+                    t-att-value="resource.id" t-att-selected="resource.id === model.meta.availabilityResource"
+                    t-esc="resource.display_name"/>
+        </select>
+    </t>
+</templates>

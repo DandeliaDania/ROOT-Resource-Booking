@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Booking List -->
+    <record id="view_booking_booking_list" model="ir.ui.view">
+        <field name="name">booking.booking.list</field>
+        <field name="model">booking.booking</field>
+        <field name="arch" type="xml">
+            <list string="Bookings"
+                  decoration-info="state == 'requested'"
+                  decoration-success="state == 'confirmed'"
+                  decoration-muted="state == 'cancelled'"
+                  decoration-primary="state == 'completed'">
+                <field name="company_id" column_invisible="1"/>
+                <field name="name"/>
+                <field name="category_id"
+                       options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"/>
+                <field name="resource_id"
+                       domain="[('active', '=', True), ('category_id', '=', category_id), ('company_id', 'in', (False, company_id))]"
+                       context="{'default_category_id': category_id, 'default_company_id': company_id}"
+                       options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"/>
+                <field name="user_id"/>
+                <field name="start_datetime" widget="root_datetime" string="Start (Thailand Time UTC+7)"/>
+                <field name="end_datetime" widget="root_datetime" string="End (Thailand Time UTC+7)"/>
+                <field name="attendee_count"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Booking Form -->
+    <record id="view_booking_booking_form" model="ir.ui.view">
+        <field name="name">booking.booking.form</field>
+        <field name="model">booking.booking</field>
+        <field name="arch" type="xml">
+            <form string="Booking">
+                <header>
+                    <button name="action_confirm"
+                            type="object"
+                            string="Confirm"
+                            groups="room_booking.group_booking_administrator"
+                            class="btn-primary"
+                            invisible="state != 'requested'"/>
+                    <button name="action_reject"
+                            type="object"
+                            string="Reject"
+                            groups="room_booking.group_booking_administrator"
+                            invisible="state != 'requested'"/>
+                    <button name="action_cancel"
+                            type="object"
+                            string="Cancel"
+                            invisible="state not in ['requested', 'confirmed']"/>
+                    <button name="action_complete"
+                            type="object"
+                            string="Complete"
+                            groups="room_booking.group_booking_administrator"
+                            invisible="state != 'confirmed'"/>
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="requested,confirmed,completed,cancelled"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="resource_requires_driver_license" invisible="1"/>
+                    <field name="resource_requires_attachment" invisible="1"/>
+                    <field name="resource_image_128" invisible="1"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="True"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="category_id"
+                                   options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"/>
+                            <field name="resource_id"
+                                   domain="[('active', '=', True), ('category_id', '=', category_id), ('company_id', 'in', (False, company_id))]"
+                                   context="{'default_category_id': category_id, 'default_company_id': company_id}"
+                                   options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"/>
+                            <field name="user_id" readonly="1"/>
+                            <field name="user_name" readonly="1"/>
+                            <field name="phone"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <div colspan="2" class="fw-bold">Thailand Time (UTC+7)</div>
+                            <field name="start_datetime" widget="root_datetime"/>
+                            <field name="end_datetime" widget="root_datetime"/>
+                            <field name="attendee_count"/>
+                            <field name="resource_capacity" readonly="1"/>
+                            <field name="resource_location" readonly="1"/>
+                            <field name="resource_description" readonly="1"/>
+                            <field name="driver_license_attachment"
+                                   filename="driver_license_filename"
+                                   invisible="not resource_requires_driver_license"/>
+                            <field name="driver_license_filename" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Resource Operating Hours" invisible="not resource_id or not start_datetime">
+                        <field name="operating_hours" nolabel="1" colspan="2" readonly="1"/>
+                        <div colspan="2" class="text-muted">
+                            Please select a booking period within the operating hours.
+                            Existing reservations may reduce availability.
+                        </div>
+                    </group>
+                    <group string="Supporting Documents"
+                           invisible="not resource_requires_attachment">
+                        <group>
+                            <field name="supporting_attachment_requirement_title"
+                                   readonly="1"
+                                   nolabel="1"
+                                   class="fw-bold"/>
+                        </group>
+                        <field name="supporting_document_ids"
+                               context="{'default_resource_id': resource_id}"
+                               mode="list"
+                               nolabel="1">
+                            <list editable="bottom"
+                                  open_form_view="False"
+                                  limit="20">
+                                <field name="name"/>
+                                <field name="file_size" readonly="1"/>
+                                <field name="mimetype" readonly="1"/>
+                                <field name="resource_id" readonly="1"/>
+                                <field name="data"
+                                       filename="name"
+                                       widget="binary"
+                                       accepted_file_extensions=".jpg,.jpeg,.png,.webp,.pdf"
+                                       allowed_mime_type="image/jpeg,image/png,image/webp,application/pdf"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                    <group>
+                        <field name="resource_image_1920" widget="image" class="oe_avatar" readonly="1" options="{'preview_image': 'resource_image_128'}"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_booking_booking_search" model="ir.ui.view">
+        <field name="name">booking.booking.search</field>
+        <field name="model">booking.booking</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="resource_id"/>
+                <field name="user_id"/>
+                <filter name="my_bookings" string="My Bookings" domain="[('user_id', '=', uid)]"/>
+                <filter name="requested" string="Requested" domain="[('state', '=', 'requested')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="active" string="Active Reservations" domain="[('state', 'in', ('requested', 'confirmed'))]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <filter name="completed" string="Completed" domain="[('state', '=', 'completed')]"/>
+                <separator/>
+                <filter name="group_category" string="Category" context="{'group_by': 'category_id'}"/>
+                <filter name="group_resource" string="Resource" context="{'group_by': 'resource_id'}"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_booking_booking_pivot" model="ir.ui.view">
+        <field name="name">booking.booking.pivot</field>
+        <field name="model">booking.booking</field>
+        <field name="arch" type="xml">
+            <pivot string="Booking Analysis">
+                <field name="state" type="row"/>
+                <field name="resource_id" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_booking_booking_graph" model="ir.ui.view">
+        <field name="name">booking.booking.graph</field>
+        <field name="model">booking.booking</field>
+        <field name="arch" type="xml">
+            <graph string="Booking Trends" type="bar">
+                <field name="start_datetime" interval="month"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_booking_booking_calendar" model="ir.ui.view">
+        <field name="name">booking.booking.calendar</field>
+        <field name="model">booking.booking</field>
+        <field name="arch" type="xml">
+            <calendar string="Booking Calendar" js_class="room_booking_calendar" quick_create="false"
+                      date_start="start_datetime"
+                      date_stop="end_datetime"
+                      color="state"
+                      mode="month">
+                <field name="name"/>
+                <field name="resource_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+</odoo>

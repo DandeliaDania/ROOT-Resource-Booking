@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Module Category -->
+    <record id="module_category_room_booking" model="ir.module.category">
+        <field name="name">Room Booking</field>
+        <field name="sequence">30</field>
+    </record>
+
+    <!-- Odoo 19 Group Privilege -->
+    <record id="privilege_room_booking" model="res.groups.privilege">
+        <field name="name">Room Booking</field>
+        <field name="category_id" ref="module_category_room_booking"/>
+        <field name="sequence">30</field>
+    </record>
+
+    <!-- Booking User -->
+    <record id="group_booking_user" model="res.groups">
+        <field name="name">Booking User</field>
+        <field name="privilege_id" ref="privilege_room_booking"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Module Administrator: category/configuration administration without base system privileges -->
+    <record id="group_booking_administrator" model="res.groups">
+        <field name="name">Booking Administrator</field>
+        <field name="privilege_id" ref="privilege_room_booking"/>
+        <field name="implied_ids" eval="[(4, ref('group_booking_user'))]"/>
+    </record>
+
+    <!-- Users can only access their own bookings -->
+    <record id="rule_booking_user_own_bookings" model="ir.rule">
+        <field name="name">Booking User: Own Bookings Only</field>
+        <field name="model_id" ref="model_booking_booking"/>
+        <field name="groups" eval="[(4, ref('group_booking_user'))]"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Users can read active resources -->
+    <record id="rule_booking_user_read_resources" model="ir.rule">
+        <field name="name">Booking User: Read Resources</field>
+        <field name="model_id" ref="model_booking_resource"/>
+        <field name="groups" eval="[(4, ref('group_booking_user'))]"/>
+        <field name="domain_force">[('active', '=', True)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Users can read active availability -->
+    <record id="rule_booking_user_read_availability" model="ir.rule">
+        <field name="name">Booking User: Read Availability</field>
+        <field name="model_id" ref="model_booking_availability"/>
+        <field name="groups" eval="[(4, ref('group_booking_user'))]"/>
+        <field name="domain_force">[('active', '=', True)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Users can read active categories in their company context -->
+    <record id="rule_booking_user_read_categories" model="ir.rule">
+        <field name="name">Booking User: Read Active Categories</field>
+        <field name="model_id" ref="model_booking_category"/>
+        <field name="groups" eval="[(4, ref('group_booking_user'))]"/>
+        <field name="domain_force">['&amp;', ('active', '=', True), '|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Administrators manage category definitions and all module configuration -->
+    <record id="rule_booking_administrator_all_categories" model="ir.rule">
+        <field name="name">Booking Administrator: All Categories</field>
+        <field name="model_id" ref="model_booking_category"/>
+        <field name="groups" eval="[(4, ref('group_booking_administrator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Administrators can access all resources -->
+    <record id="rule_booking_administrator_all_resources" model="ir.rule">
+        <field name="name">Booking Administrator: All Resources</field>
+        <field name="model_id" ref="model_booking_resource"/>
+        <field name="groups" eval="[(4, ref('group_booking_administrator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Administrators can access all availability -->
+    <record id="rule_booking_administrator_all_availability" model="ir.rule">
+        <field name="name">Booking Administrator: All Availability</field>
+        <field name="model_id" ref="model_booking_availability"/>
+        <field name="groups" eval="[(4, ref('group_booking_administrator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Administrators can access all bookings -->
+    <record id="rule_booking_administrator_all_bookings" model="ir.rule">
+        <field name="name">Booking Administrator: All Bookings</field>
+        <field name="model_id" ref="model_booking_booking"/>
+        <field name="groups" eval="[(4, ref('group_booking_administrator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Apply the active company boundary to owners and reviewers alike. -->
+    <record id="rule_supporting_document_company" model="ir.rule">
+        <field name="name">Supporting documents in active companies</field>
+        <field name="model_id" ref="model_booking_supporting_document"/>
+        <field name="domain_force">[('booking_id.company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Supporting documents inherit Booking ownership -->
+    <record id="rule_supporting_document_user_own_booking" model="ir.rule">
+        <field name="name">Supporting Document: Own Booking Documents Only</field>
+        <field name="model_id" ref="model_booking_supporting_document"/>
+        <field name="groups" eval="[(4, ref('group_booking_user'))]"/>
+        <field name="domain_force">[('booking_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_supporting_document_administrator_all" model="ir.rule">
+        <field name="name">Supporting Document: Administrator All Documents</field>
+        <field name="model_id" ref="model_booking_supporting_document"/>
+        <field name="groups" eval="[(4, ref('group_booking_administrator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_category_schedule_user_read" model="ir.rule">
+        <field name="name">Category Schedule: User Read</field>
+        <field name="model_id" ref="model_booking_category_schedule"/>
+        <field name="groups" eval="[(4, ref('group_booking_user'))]"/>
+        <field name="domain_force">[('active', '=', True)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_category_schedule_administrator_all" model="ir.rule">
+        <field name="name">Category Schedule: Administrator All</field>
+        <field name="model_id" ref="model_booking_category_schedule"/>
+        <field name="groups" eval="[(4, ref('group_booking_administrator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_category_schedule_line_user_read" model="ir.rule">
+        <field name="name">Category Schedule Line: User Read</field>
+        <field name="model_id" ref="model_booking_category_schedule_line"/>
+        <field name="groups" eval="[(4, ref('group_booking_user'))]"/>
+        <field name="domain_force">[('schedule_id.active', '=', True)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_category_schedule_line_administrator_all" model="ir.rule">
+        <field name="name">Category Schedule Line: Administrator All</field>
+        <field name="model_id" ref="model_booking_category_schedule_line"/>
+        <field name="groups" eval="[(4, ref('group_booking_administrator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+</odoo>

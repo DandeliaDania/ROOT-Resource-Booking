@@ -1,0 +1,45 @@
+.nr-assistant {
+    --nr-purple: #9065D8;
+    position: fixed; bottom: 20px; right: 20px; z-index: 1040;
+    color: #252036; font: 14px/1.45 "Segoe UI", sans-serif;
+}
+.nr-assistant button { background: transparent; border: 0; color: inherit; padding: 8px; border-radius: 12px; }
+.nr-assistant button:hover { background: #ffffff26; }
+.nr-assistant button:disabled { opacity: .5; }
+.nr-assistant img { width: 34px; height: 34px; border-radius: 50%; }
+.nr-assistant .nr-launch, .nr-assistant .nr-panel {
+    background: white; box-shadow: 0 10px 38px #27134538; overflow: hidden;
+}
+.nr-assistant .nr-launch { border-radius: 50%; padding: 3px; display: flex; }
+.nr-assistant .nr-launch img { width: 64px; height: 64px; }
+.nr-assistant .nr-launch:hover { box-shadow: 0 0 0 4px #9065d853, 0 10px 38px #27134538; }
+.nr-assistant .nr-panel {
+    display: flex; flex-direction: column; border-radius: 20px;
+    width: min(384px, 100vw - 40px); height: min(560px, 100dvh - 84px);
+}
+.nr-assistant .nr-large { width: min(760px, 100vw - 40px); height: min(810px, 100dvh - 84px); }
+.nr-assistant header, .nr-assistant form { display: flex; align-items: center; gap: 6px; padding: 12px 14px; }
+.nr-assistant header { background: linear-gradient(115deg,#593c99,var(--nr-purple)); color: white; }
+.nr-assistant header div { flex: 1; margin-left: 4px; }
+.nr-assistant header strong { font-size: 16px; }
+.nr-assistant header small { display: block; }
+.nr-assistant .nr-feed { flex: 1; padding: 16px; overflow: auto; background: #f8f7fc; overscroll-behavior: contain; }
+.nr-assistant .nr-row { display: flex; gap: 8px; }
+.nr-assistant .nr-bubble {
+    background: white; padding: 12px 14px; border-radius: 4px 16px 16px;
+    margin-bottom: 14px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 85%; width: fit-content;
+}
+.nr-assistant .nr-mine { margin-left: auto; background: #6842ad; color: white; border-radius: 16px 4px 16px 16px; }
+.nr-assistant .nr-mode { display: block; color: #6842ad; font-size: 12px; margin-bottom: 4px; }
+.nr-assistant .nr-prompts button { background: white; color: #56358e; border: 1px solid #d6c8ed; margin: 3px; }
+.nr-assistant .nr-prompts button:hover { background: #eee7fa; }
+.nr-assistant form input { min-width: 0; flex: 1; border: 1px solid #ded9ed; padding: 10px; border-radius: 12px; }
+.nr-assistant form button { background: #6842ad; color: white; width: 40px; height: 40px; }
+.nr-assistant form button:hover { background: #593c99; }
+.nr-assistant footer { padding: 0 14px 10px; font-size: 11px; color: #675f75; }
+@media (max-width: 480px) {
+    .nr-assistant { right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); }
+    .nr-assistant .nr-panel { width: calc(100vw - 16px); }
+    .nr-assistant header { padding: 8px; gap: 2px; }
+    .nr-assistant form input { font-size: 16px; }
+}

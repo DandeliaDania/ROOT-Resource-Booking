@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="root_ai_assistant.NongRoot">
+        <div t-if="state.visible" class="nr-assistant" t-on-keydown="onKeydown">
+            <button t-if="!state.open" class="nr-launch" aria-label="Ask Nong ROOT"
+                    title="Ask Nong ROOT" t-on-click="openChat">
+                <img t-att-src="avatar" alt="Nong ROOT"/>
+            </button>
+            <section t-else="" class="nr-panel" t-att-class="{'nr-large': state.large}"
+                     role="dialog" aria-label="Nong ROOT booking assistant">
+                <header>
+                    <img t-att-src="avatar" alt=""/>
+                    <div><strong>Nong ROOT</strong><small><t t-if="state.thai">ผู้ช่วยจอง · อ่านอย่างเดียว</t><t t-else="">Booking assistant &#183; Read only</t></small></div>
+                    <button t-att-title="state.large ? 'Compact' : 'Expand'" t-on-click="toggleSize">
+                        <i t-att-class="state.large ? 'fa fa-compress' : 'fa fa-expand'"/>
+                    </button>
+                    <button title="Minimise" t-on-click="minimise"><i class="fa fa-minus"/></button>
+                    <button title="Close and clear chat" t-on-click="close"><i class="fa fa-times"/></button>
+                </header>
+                <div class="nr-feed" t-ref="feed" role="log" aria-live="polite">
+                    <div class="nr-row">
+                        <img t-att-src="avatar" alt=""/>
+                        <div class="nr-bubble"><t t-if="state.thai">สวัสดีค่ะ น้องรูทช่วยหาห้อง อุปกรณ์ หรือดูการจองให้ได้นะคะ 💜</t><t t-else="">Hi! I'm Nong ROOT. Ask about rooms, equipment or your bookings. 💜</t></div>
+                    </div>
+                    <div class="nr-prompts" t-if="!state.messages.length">
+                        <button t-foreach="prompts" t-as="prompt" t-key="prompt"
+                                t-on-click="() => this.send(prompt)" t-esc="prompt"/>
+                    </div>
+                    <t t-foreach="state.messages" t-as="turn" t-key="turn_index">
+                        <div class="nr-bubble nr-mine" t-esc="turn.question"/>
+                        <div class="nr-row" t-if="turn.answer">
+                            <img t-att-src="avatar" alt=""/>
+                            <div class="nr-bubble"><t t-esc="turn.answer"/></div>
+                        </div>
+                    </t>
+                    <div t-if="state.busy" role="status"><t t-if="state.thai">น้องรูทกำลังตรวจสอบค่ะ…</t><t t-else="">Checking ROOT…</t></div>
+                    <div t-if="state.error" role="alert" t-esc="state.error"/>
+                </div>
+                <form t-on-submit.prevent="() => this.send()">
+                    <input t-ref="input" t-model="state.draft" maxlength="500" aria-label="Question"
+                           t-att-placeholder="state.thai ? 'ถามน้องรูทได้เลยค่ะ…' : 'Ask Nong ROOT…'"  autocomplete="off"/>
+                    <button title="Send" t-att-disabled="state.busy || !state.draft.trim()"><i class="fa fa-paper-plane"/></button>
+                </form>
+                <footer>
+                    <span t-if="indicator" class="nr-mode" t-esc="indicator"/>
+                    <t t-if="state.mode !== 'demo'">
+                        <t t-if="state.thai">คำถามอาจส่งไปยังผู้ให้บริการ AI กรุณาอย่าใส่ข้อมูลส่วนตัว</t>
+                        <t t-else="">Questions may go to an AI provider. Avoid sensitive information.</t>
+                    </t>
+                </footer>
+            </section>
+        </div>
+    </t>
+</templates>

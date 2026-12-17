@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="room_booking.RootDashboard" owl="1">
+        <div class="root_app" t-att-class="state.sidebarOpen ? 'root_sidebar_open' : ''">
+            <aside class="root_sidebar">
+                <div class="root_brand">
+                    <div class="root_brand_mark">R</div>
+                    <div>
+                        <strong>ROOT</strong>
+                        <span>Resource Booking</span>
+                    </div>
+                </div>
+
+                <nav class="root_nav">
+                    <button class="root_nav_item active" t-on-click="() => this.openAction('room_booking.action_root_dashboard')">
+                        <i class="fa fa-th-large"/><span>Overview</span>
+                    </button>
+                    <button class="root_nav_item" t-on-click="() => this.openAction('room_booking.action_booking_booking')">
+                        <i class="fa fa-calendar"/><span>Booking Management</span>
+                    </button>
+                    <button class="root_nav_item" t-on-click="() => this.openAction('room_booking.action_booking_resource')">
+                        <i class="fa fa-cube"/><span>Resource Management</span>
+                    </button>
+                    <button class="root_nav_item" t-on-click="() => this.openAction('room_booking.action_booking_category')">
+                        <i class="fa fa-tags"/><span>Category Management</span>
+                    </button>
+                    <button class="root_nav_item" t-on-click="() => this.openAction('room_booking.action_weekly_schedules')">
+                        <i class="fa fa-clock-o"/><span>Availability Schedules</span>
+                    </button>
+                    <button class="root_nav_item" t-on-click="() => this.openAction('room_booking.action_booking_users')">
+                        <i class="fa fa-users"/><span>User Management</span>
+                    </button>
+                    <button class="root_nav_item" t-on-click="() => this.openAction('room_booking.action_root_reports')">
+                        <i class="fa fa-bar-chart"/><span>Reports &amp; Analytics</span>
+                    </button>
+                    <button class="root_nav_item" t-on-click="() => this.openAction('base.res_config_setting_act_window')">
+                        <i class="fa fa-cog"/><span>Settings</span>
+                    </button>
+                </nav>
+
+                <div class="root_sidebar_footer">
+                    <img t-att-src="state.data.administrator_avatar" alt="Administrator"/>
+                    <div>
+                        <strong t-esc="state.data.administrator_name"/>
+                        <span>System Administrator</span>
+                    </div>
+                    <i class="fa fa-ellipsis-v"/>
+                </div>
+            </aside>
+
+            <div class="root_workspace">
+                <header class="root_topbar">
+                    <button class="root_mobile_menu" t-on-click="toggleSidebar" aria-label="Open navigation">
+                        <i class="fa fa-bars"/>
+                    </button>
+                    <div class="root_search">
+                        <i class="fa fa-search"/>
+                        <input t-ref="rootSearch" type="search" placeholder="Search resources, bookings..." t-on-input="onSearch"/>
+                        <div class="root_search_results" t-if="state.searchOpen">
+                            <t t-if="state.searchResults.resources.length">
+                                <div class="root_search_heading">Resources</div>
+                                <button t-foreach="state.searchResults.resources" t-as="record" t-key="record.id" t-on-click="() => this.openRecord('booking.resource', record.id)">
+                                    <i class="fa fa-cube"/><span><strong t-esc="record.name"/><small t-esc="record.subtitle"/></span>
+                                </button>
+                            </t>
+                            <t t-if="state.searchResults.bookings.length">
+                                <div class="root_search_heading">Bookings</div>
+                                <button t-foreach="state.searchResults.bookings" t-as="record" t-key="record.id" t-on-click="() => this.openRecord('booking.booking', record.id)">
+                                    <i class="fa fa-calendar"/><span><strong t-esc="record.name"/><small t-esc="record.subtitle"/></span>
+                                </button>
+                            </t>
+                            <t t-if="state.searchResults.categories.length">
+                                <div class="root_search_heading">Categories</div>
+                                <button t-foreach="state.searchResults.categories" t-as="record" t-key="record.id" t-on-click="() => this.openRecord('booking.category', record.id)">
+                                    <i class="fa fa-tag"/><span><strong t-esc="record.name"/></span>
+                                </button>
+                            </t>
+                            <div class="root_search_empty" t-if="!state.searchResults.resources.length and !state.searchResults.bookings.length and !state.searchResults.categories.length">
+                                No matching records
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="root_topbar_actions">
+                        <button class="root_icon_button" t-on-click="toggleNotifications" aria-label="Notifications">
+                            <i class="fa fa-bell"/>
+                            <span class="root_notification_dot" t-if="state.data.unread_notifications" t-esc="state.data.unread_notifications"/>
+                        </button>
+                        <div class="root_notification_popover" t-if="state.notificationsOpen">
+                            <strong>Notifications</strong>
+                            <t t-if="state.data.notifications.length">
+                                <div class="root_notice_item" t-foreach="state.data.notifications" t-as="notice" t-key="notice.title">
+                                    <span class="root_notice_badge"><i class="fa fa-calendar"/></span>
+                                    <div><strong t-esc="notice.title"/><small t-esc="notice.description"/></div>
+                                </div>
+                            </t>
+                            <div class="root_search_empty" t-else="">No new notifications</div>
+                        </div>
+
+                        <button class="root_profile" t-on-click="toggleProfile">
+                            <img t-att-src="state.data.administrator_avatar" alt="Administrator"/>
+                            <span t-esc="state.data.administrator_name"/>
+                            <i class="fa fa-chevron-down"/>
+                        </button>
+                        <div class="root_profile_popover" t-if="state.profileOpen">
+                            <button t-on-click="openProfile"><i class="fa fa-user"/>My Profile</button>
+                            <button t-on-click="logout"><i class="fa fa-sign-out"/>Logout</button>
+                        </div>
+                    </div>
+                </header>
+
+                <main class="root_main">
+                    <div class="root_loading" t-if="state.loading"><i class="fa fa-circle-o-notch fa-spin"/>Loading dashboard</div>
+                    <div t-if="!state.loading">
+                        <div class="root_page_header">
+                            <div>
+                                <h1>Dashboard</h1>
+                                <p>Welcome back, <strong t-esc="state.data.administrator_name"/></p>
+                            </div>
+                            <span class="root_date" t-esc="todayLabel + ' - Thailand Time (UTC+7)'"/>
+                        </div>
+
+                        <section class="root_stats_grid">
+                            <div class="root_stat_card">
+                                <span class="root_stat_icon orange"><i class="fa fa-calendar"/></span>
+                                <div><span>Total Bookings</span><strong t-esc="state.data.total_bookings"/><small>All booking records</small></div>
+                            </div>
+                            <div class="root_stat_card">
+                                <span class="root_stat_icon teal"><i class="fa fa-cube"/></span>
+                                <div><span>Total Resources</span><strong t-esc="state.data.active_resources"/><small>Currently active resources</small></div>
+                            </div>
+                            <div class="root_stat_card">
+                                <span class="root_stat_icon purple"><i class="fa fa-clock-o"/></span>
+                                <div><span>Pending Requests</span><strong t-esc="state.data.pending_requests"/><small>Awaiting administrator review</small></div>
+                            </div>
+                            <div class="root_stat_card">
+                                <span class="root_stat_icon blue"><i class="fa fa-users"/></span>
+                                <div><span>Active Users</span><strong t-esc="state.data.active_users"/><small>Internal active accounts</small></div>
+                            </div>
+                        </section>
+
+                        <section class="root_content_grid">
+                            <div class="root_card root_recent_card">
+                                <div class="root_card_header">
+                                    <div><h2>Recent Booking Requests</h2><p>Latest booking activity</p></div>
+                                    <button t-on-click="() => this.openAction('room_booking.action_booking_booking')">View All</button>
+                                </div>
+                                <div class="root_table_wrap" t-if="state.data.recent_requests.length">
+                                    <table class="root_table">
+                                        <thead><tr><th>Resource</th><th>Booked By</th><th>Date &amp; Time</th><th>Status</th><th>Actions</th></tr></thead>
+                                        <tbody>
+                                            <tr t-foreach="state.data.recent_requests" t-as="booking" t-key="booking.id">
+                                                <td><div class="root_resource_cell"><img t-att-src="booking.resource_image or '/web/static/img/placeholder.png'"/><strong t-esc="booking.resource_name"/></div></td>
+                                                <td><div class="root_user_cell"><img t-att-src="booking.user_image"/><span t-esc="booking.user_name"/></div></td>
+                                                <td><strong t-esc="formatDateTime(booking.start)"/><small t-esc="formatDateTime(booking.end)"/></td>
+                                                <td><span t-att-class="'root_status root_status_' + booking.state" t-esc="statusLabel(booking.state)"/></td>
+                                                <td>
+                                                    <div class="root_row_actions" t-if="booking.state == 'requested'">
+                                                        <button class="root_action_confirm" t-on-click="() => this.approve(booking.id)"><i class="fa fa-check"/>Approve</button>
+                                                        <button class="root_action_reject" t-on-click="() => this.reject(booking.id)"><i class="fa fa-times"/>Reject</button>
+                                                    </div>
+                                                    <button class="root_action_view" t-else="" t-on-click="() => this.openRecord('booking.booking', booking.id)">View</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="root_empty" t-else="">
+                                    <i class="fa fa-calendar-o"/><strong>No booking requests</strong><span>New requests will appear here.</span>
+                                </div>
+                            </div>
+
+                            <aside class="root_side_cards">
+                                <div class="root_card">
+                                    <div class="root_card_header"><div><h2>Quick Actions</h2><p>Common tasks</p></div></div>
+                                    <div class="root_quick_grid">
+                                        <button t-on-click="openCreateBooking"><span class="root_quick_icon orange"><i class="fa fa-calendar-plus-o"/></span><strong>Add Booking</strong><small>Create a reservation</small></button>
+                                        <button t-on-click="() => this.openAction('room_booking.action_booking_resource')"><span class="root_quick_icon blue"><i class="fa fa-cube"/></span><strong>Manage Resources</strong><small>View and configure</small></button>
+                                        <button t-on-click="() => this.openAction('room_booking.action_add_available_time')"><span class="root_quick_icon teal"><i class="fa fa-calendar-check-o"/></span><strong>Set Availability</strong><small>Add weekly schedule</small></button>
+                                        <button t-on-click="() => this.openAction('room_booking.action_root_reports')"><span class="root_quick_icon purple"><i class="fa fa-bar-chart"/></span><strong>View Reports</strong><small>Booking analytics</small></button>
+                                    </div>
+                                </div>
+
+                                <div class="root_card root_notice_card">
+                                    <div class="root_card_header"><div><h2>System Notice</h2><p>Real system notifications</p></div></div>
+                                    <t t-if="state.data.notifications.length">
+                                        <div class="root_notice_item" t-foreach="state.data.notifications" t-as="notice" t-key="notice.title">
+                                            <span class="root_notice_badge"><i class="fa fa-bell"/></span>
+                                            <div><strong t-esc="notice.title"/><small t-esc="notice.description"/></div>
+                                        </div>
+                                    </t>
+                                    <div class="root_empty_small" t-else=""><i class="fa fa-check-circle"/><span>No system notices</span></div>
+                                </div>
+                            </aside>
+                        </section>
+
+                        <section class="root_card root_resource_card">
+                            <div class="root_card_header">
+                                <div><h2>Resource Overview</h2><p>Today's resource availability</p></div>
+                                <button t-on-click="() => this.openAction('room_booking.action_booking_resource')">View Details</button>
+                            </div>
+                            <div class="root_resource_overview" t-if="state.data.resource_overview.length">
+                                <div class="root_resource_progress" t-foreach="state.data.resource_overview" t-as="category" t-key="category.name">
+                                    <div class="root_progress_ring" t-att-style="'--progress:' + category.percentage + '%; --accent:' + category.color">
+                                        <div><strong t-esc="category.percentage + '%'"/></div>
+                                    </div>
+                                    <div><strong t-esc="category.name"/><span t-esc="category.available + ' / ' + category.total + ' available'"/></div>
+                                </div>
+                            </div>
+                            <div class="root_empty" t-else=""><i class="fa fa-cubes"/><strong>No active resource categories</strong><span>Administrator-created resources will appear here.</span></div>
+                        </section>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </t>
+</templates>

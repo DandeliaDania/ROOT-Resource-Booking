@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Resource List -->
+    <record id="view_booking_resource_list" model="ir.ui.view">
+        <field name="name">booking.resource.list</field>
+        <field name="model">booking.resource</field>
+        <field name="arch" type="xml">
+            <list string="Resources">
+                <field name="image_128" widget="image" options="{'size': [40, 40], 'preview_image': 'image_128'}"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="location"/>
+                <field name="capacity"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Resource Form -->
+    <record id="view_booking_resource_form" model="ir.ui.view">
+        <field name="name">booking.resource.form</field>
+        <field name="model">booking.resource</field>
+        <field name="arch" type="xml">
+            <form string="Resource">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_bookings"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-calendar">
+                            <field name="booking_count"
+                                   widget="statinfo"
+                                   string="Bookings"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                            <field name="name"/>
+                            <field name="category_id"/>
+                            <field name="location"/>
+                        </group>
+                        <group>
+                            <field name="capacity"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                            <field name="requires_attachment"/>
+                            <field name="attachment_requirement_title"
+                                   invisible="not requires_attachment"
+                                   required="requires_attachment"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                        <page string="Bookings">
+                            <field name="booking_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="user_id"/>
+                                    <field name="start_datetime" widget="root_datetime" string="Start (Thailand Time UTC+7)"/>
+                                    <field name="end_datetime" widget="root_datetime" string="End (Thailand Time UTC+7)"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Resource Kanban View -->
+    <record id="view_booking_resource_kanban" model="ir.ui.view">
+        <field name="name">booking.resource.kanban</field>
+        <field name="model">booking.resource</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="id"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="location"/>
+                <field name="capacity"/>
+                <field name="image_128"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="o_kanban_card_header">
+                            <field name="image_128" widget="image" class="o_image_64_cover" options="{'size': [64, 64]}"/>
+                            <strong><field name="name"/></strong>
+                        </div>
+                        <div class="o_kanban_card_body">
+                            <div><field name="category_id"/></div>
+                            <div t-if="record.location.raw_value"><field name="location"/></div>
+                            <div><span>Capacity: </span><field name="capacity"/></div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+</odoo>

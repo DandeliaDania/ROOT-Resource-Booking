@@ -1,0 +1,79 @@
+<templates xml:space="preserve">
+<t t-name="room_booking.Reports">
+<main class="root_reports h-100 overflow-auto">
+ <t t-set="d" t-value="state.data"/>
+ <div class="rr_wrap">
+  <header><div><h1>Reports &amp; Analytics</h1><span>Thailand Time (UTC+7) &#183; Booking start dates</span></div>
+   <div><button t-on-click="refresh" t-att-disabled="invalid || state.busy" title="Refresh data"><i class="fa fa-refresh"/> Refresh</button>
+    <button class="rr_primary" t-on-click="analyze" t-att-disabled="invalid || state.busy">Open analysis <i class="fa fa-arrow-right"/></button></div>
+  </header>
+  <nav><button t-att-class="{selected: state.tab === 'summary'}" t-on-click="() => this.state.tab = 'summary'">Summary</button>
+   <button t-att-class="{selected: state.tab === 'category'}" t-on-click="() => this.state.tab = 'category'">Category Analysis</button></nav>
+  <section class="rr_filters" t-on-change="change">
+   <label>From<input type="date" name="from"/></label><label>Through<input type="date" name="to"/></label>
+   <label>Category<select name="category_id"><option value="">All categories</option>
+    <option t-foreach="d.categories" t-as="c" t-key="c.id" t-att-value="c.id" t-esc="c.name"/></select></label>
+   <label>Resource<select name="resource_id" t-key="state.filters.category_id || 0"><option value="">All resources</option>
+    <option t-foreach="resources" t-as="r" t-key="r.id" t-att-value="r.id" t-esc="r.name"/></select></label>
+   <label>Status<select name="state"><option value="">All statuses</option>
+    <option t-foreach="d.states" t-as="s" t-key="s.id" t-att-value="s.id" t-esc="s.name"/></select></label>
+  </section>
+  <p t-if="invalid" class="alert alert-warning">Choose an end date on or after the start date.</p>
+  <div t-else="" t-att-class="{rr_wait: state.busy}">
+   <p t-if="!d.total" class="rr_empty">No bookings match these filters. Try a wider date range or select all statuses.</p>
+   <t t-if="state.tab === 'summary'">
+    <div class="rr_cards">
+     <section class="rr_total">Total Bookings<strong t-esc="d.total"/></section>
+     <section t-foreach="d.states" t-as="s" t-key="s.id" t-att-class="s.id"><i/><t t-esc="s.name"/><strong t-esc="s.count"/></section>
+    </div>
+    <div class="rr_pair">
+     <section><header><h2>Booking Trends</h2>
+      <select aria-label="Trend interval" name="unit" t-on-change="change">
+       <option t-foreach="['day','week','month']" t-as="u" t-key="u" t-att-value="u" t-att-selected="state.filters.unit === u" t-esc="u[0].toUpperCase() + u.slice(1)"/>
+      </select></header>
+      <div class="rr_scroll"><div class="rr_bars" t-if="d.trend.length">
+       <t t-set="max" t-value="peak(d.trend)"/>
+       <div t-foreach="d.trend" t-as="p" t-key="p.name"><div t-att-style="'height:'+p.count/max*100+'%'"><b t-esc="p.count"/></div>
+        <span t-esc="state.filters.unit === 'month' ? p.name.slice(0,7) : p.name"/></div>
+      </div><p t-else="" class="rr_empty">No trend data for this selection.</p></div>
+     </section>
+     <section><h2>Bookings by Status</h2>
+      <div t-foreach="d.states" t-as="s" t-key="s.id" t-attf-class="rr_status {{s.id}}">
+       <header><span t-esc="s.name"/><b t-esc="s.count"/></header>
+       <div><i t-att-style="'width:'+s.count/(d.total || 1)*100+'%'"/></div>
+      </div>
+     </section>
+    </div>
+    <section><h2>Most Booked Resources</h2>
+     <table><thead><tr><th>Resource</th><th>Category</th><th>Bookings</th><th>Reserved hours</th></tr></thead>
+      <tbody><tr t-foreach="d.ranked" t-as="r" t-key="r.id"><td t-esc="r.name"/><td t-esc="r.category"/><td t-esc="r.count"/><td t-esc="r.hours.toFixed(2)"/></tr>
+      <tr t-if="!d.ranked.length"><td colspan="4">No resources booked.</td></tr></tbody>
+     </table>
+    </section>
+   </t>
+   <t t-else="">
+    <section><h2>Bookings by Resource Category</h2>
+     <p>Number of bookings</p>
+     <div class="rr_scroll" t-if="categories.length">
+      <t t-set="scale" t-value="ticks"/>
+      <t t-set="max" t-value="scale[scale.length-1]"/>
+      <div class="rr_bars rr_categories">
+       <aside t-foreach="scale" t-as="tick" t-key="tick" t-att-style="'bottom:'+tick/max*100+'%'"><span t-esc="tick"/></aside>
+       <div t-foreach="categories" t-as="c" t-key="c.id"><div t-att-style="'height:'+c.count/max*100+'%'"><b t-esc="c.count"/></div>
+        <span t-att-title="c.name" t-esc="c.name"/></div>
+      </div>
+     </div><p t-else="">No categories are available.</p>
+    </section>
+    <section><h2>Category Summary</h2>
+     <table><thead><tr><th>Resource category</th><th>Bookings</th></tr></thead>
+      <tbody><tr t-foreach="categories" t-as="c" t-key="c.id"><td t-esc="c.name"/><td t-esc="c.count"/></tr></tbody>
+      <tfoot><tr><th>Total</th><th t-esc="d.total"/></tr></tfoot>
+     </table>
+    </section>
+   </t>
+   <footer>Counts include every selected status. Reserved hours include the full duration of confirmed and completed bookings only. Weeks begin Monday. Trends show periods with bookings.</footer>
+  </div>
+ </div>
+</main>
+</t>
+</templates>
